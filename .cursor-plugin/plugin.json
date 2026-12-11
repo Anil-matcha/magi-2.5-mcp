@@ -1,0 +1,13 @@
+{
+  "name": "magi-2.5",
+  "description": "Generate Magi 2.5 videos through MuAPI from Cursor and other MCP clients.",
+  "version": "1.0.0",
+  "author": {
+    "name": "MuAPI",
+    "url": "https://muapi.ai"
+  },
+  "homepage": "https://muapi.ai",
+  "repository": "https://github.com/Anil-matcha/magi-2.5-mcp",
+  "license": "MIT",
+  "categories": ["AI", "Video Generation", "MCP"]
+}
