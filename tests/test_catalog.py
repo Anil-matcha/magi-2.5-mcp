@@ -22,7 +22,7 @@ class Magi25CatalogTests(unittest.TestCase):
             "magi_2_5_text_to_video",
             {"prompt": "A paper boat on a stream", "duration": 8, "seed": 42},
         )
-        self.assertEqual(endpoint, "magi-2-text-to-video")
+        self.assertEqual(endpoint, "magi-2.5-text-to-video")
         self.assertEqual(payload["duration"], 8)
         self.assertEqual(payload["seed"], 42)
 
@@ -40,7 +40,7 @@ class Magi25CatalogTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_request(
                 "magi_2_5_reference_to_video",
-                {"prompt": "x", "videos_list": ["https://e.com/v.mp4"] * 6},
+                {"prompt": "x", "videos_list": ["https://e.com/v.mp4"] * 11},
             )
 
 

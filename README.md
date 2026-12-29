@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![MCP compatible](https://img.shields.io/badge/MCP-compatible-green?style=flat-square)](https://modelcontextprotocol.io)
 
-> **Status:** Magi 2.5 is available on [MuAPI](https://muapi.ai/magi-2.5). Join the waitlist on that page to get access and we will email your access details. The default endpoint IDs below are the live Magi 2 routes (1080p video with generated audio, 4–30 s clips); the endpoint list, fields and pricing for Magi 2.5 are sent with your access details.
+> Magi 2.5 is live on [MuAPI](https://muapi.ai/magi-2.5): 1080p video with generated audio, 4–30 s clips, at $0.10 per second of output, plus $0.07 per second of reference video. Endpoints: `magi-2.5-text-to-video`, `magi-2.5-image-to-video`, `magi-2.5-reference-to-video`. Magi 2.5 Spicy is not available.
 
 A focused [Model Context Protocol](https://modelcontextprotocol.io) server for the **Magi 2.5 API** through [MuAPI](https://muapi.ai/magi-2.5), for Claude, Cursor, Windsurf and any MCP client. Get a key at [muapi.ai/access-keys](https://muapi.ai/access-keys).
 
@@ -12,13 +12,13 @@ A focused [Model Context Protocol](https://modelcontextprotocol.io) server for t
 
 | Tool | MuAPI endpoint | Purpose |
 | --- | --- | --- |
-| `magi_2_5_text_to_video` | `magi-2-text-to-video` | Video from a text prompt |
-| `magi_2_5_image_to_video` | `magi-2-image-to-video` | Animate one image |
-| `magi_2_5_reference_to_video` | `magi-2-reference-to-video` | Guide with image, video and audio references |
+| `magi_2_5_text_to_video` | `magi-2.5-text-to-video` | Video from a text prompt |
+| `magi_2_5_image_to_video` | `magi-2.5-image-to-video` | Animate one image |
+| `magi_2_5_reference_to_video` | `magi-2.5-reference-to-video` | Guide with image, video and audio references |
 | `muapi_predict_result` | | Poll a prediction by `request_id` |
 | `muapi_account_balance` | | Read MuAPI credit balance |
 
-Endpoint IDs are set with `MAGI25_T2V_ENDPOINT`, `MAGI25_I2V_ENDPOINT` and `MAGI25_REF_ENDPOINT`. Defaults are the live `magi-2-*` routes; set them to the Magi 2.5 IDs from your access email.
+Endpoint IDs can be overridden with `MAGI25_T2V_ENDPOINT`, `MAGI25_I2V_ENDPOINT` and `MAGI25_REF_ENDPOINT`.
 
 ## Quick start
 
@@ -28,8 +28,6 @@ cd magi-2.5-mcp
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 export MUAPI_API_KEY=your_muapi_key_here
-# optional: override with the Magi 2.5 endpoint IDs from your access email
-# export MAGI25_T2V_ENDPOINT=...
 python mcp_stdio.py
 ```
 
@@ -68,7 +66,7 @@ python -m unittest discover -s tests -v
 
 ## Related projects
 
-- [Magi 2.5 on MuAPI](https://muapi.ai/magi-2.5) — landing page and waitlist
+- [Magi 2.5 on MuAPI](https://muapi.ai/magi-2.5) — API page
 - [MuAPI video generation guide](https://muapi.ai/docs/video-generation) — shared async workflow
 - [MuAPI API keys](https://muapi.ai/access-keys) — create a key
 - [Magi-2.5-API](https://github.com/Anil-matcha/Magi-2.5-API) — Python guide

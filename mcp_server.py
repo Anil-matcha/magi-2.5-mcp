@@ -76,9 +76,9 @@ def _tool_name(tool: str | None, model: str | None) -> str:
     if not selected:
         raise HTTPException(status_code=400, detail="tool is required")
     aliases = {
-        "magi-2-text-to-video": "magi_2_5_text_to_video",
-        "magi-2-image-to-video": "magi_2_5_image_to_video",
-        "magi-2-reference-to-video": "magi_2_5_reference_to_video",
+        "magi-2.5-text-to-video": "magi_2_5_text_to_video",
+        "magi-2.5-image-to-video": "magi_2_5_image_to_video",
+        "magi-2.5-reference-to-video": "magi_2_5_reference_to_video",
     }
     selected = aliases.get(selected, selected)
     if selected not in TOOL_BY_NAME:

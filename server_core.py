@@ -2,7 +2,7 @@
 
 This is a focused companion to the broad MuAPI MCP reference server. It keeps
 the same key-forwarding and prediction-polling model while exposing only the
-Magi 2.5 routes (text, image and reference to video). Endpoint IDs can be overridden with environment variables while MuAPI finalises the Magi 2.5 launch.
+Magi 2.5 routes (text, image and reference to video). Endpoint IDs can be overridden with environment variables.
 """
 
 from __future__ import annotations
@@ -88,7 +88,7 @@ COMMON_AUDIO = {
 
 COMMON_SEED = {
     "type": "integer",
-    "description": "Optional random seed. Use -1 for a random seed.",
+    "description": "Optional random seed, 0-2147483647. Omit for a random seed.",
 }
 
 COMMON_ASPECT = {
@@ -118,7 +118,11 @@ TOOLS: list[dict[str, Any]] = [
             "prompt": _string_schema("Motion and scene description for the input image."),
             "image_url": _string_schema("Public URL of the image to animate.", uri=True),
             "generate_audio": COMMON_AUDIO,
-            "aspect_ratio": COMMON_ASPECT,
+            "aspect_ratio": {
+                "type": "string",
+                "description": "Optional; omit to follow the image.",
+                "enum": [r for r in ASPECT_RATIOS if r != "21:9"],
+            },
             "duration": _duration_schema(),
             "seed": COMMON_SEED,
         },
@@ -129,9 +133,9 @@ TOOLS: list[dict[str, Any]] = [
         "Generate a Magi 2.5 video guided by image, video, and audio references.",
         {
             "prompt": _string_schema("Describe how the references should combine into the generated video."),
-            "images_list": _url_list_schema("Reference image URLs.", 10),
-            "videos_list": _url_list_schema("Reference video URLs.", 5),
-            "audios_list": _url_list_schema("Reference audio URLs.", 5),
+            "images_list": _url_list_schema("Reference image URLs.", 50),
+            "videos_list": _url_list_schema("Reference video URLs (billed per second).", 10),
+            "audios_list": _url_list_schema("Reference audio URLs.", 10),
             "generate_audio": COMMON_AUDIO,
             "aspect_ratio": COMMON_ASPECT,
             "duration": _duration_schema(),
@@ -170,10 +174,10 @@ def _endpoint(env_name: str, default: str) -> str:
 
 
 ROUTES: dict[str, Route] = {
-    "magi_2_5_text_to_video": Route(_endpoint("MAGI25_T2V_ENDPOINT", "magi-2-text-to-video")),
-    "magi_2_5_image_to_video": Route(_endpoint("MAGI25_I2V_ENDPOINT", "magi-2-image-to-video")),
+    "magi_2_5_text_to_video": Route(_endpoint("MAGI25_T2V_ENDPOINT", "magi-2.5-text-to-video")),
+    "magi_2_5_image_to_video": Route(_endpoint("MAGI25_I2V_ENDPOINT", "magi-2.5-image-to-video")),
     "magi_2_5_reference_to_video": Route(
-        _endpoint("MAGI25_REF_ENDPOINT", "magi-2-reference-to-video")
+        _endpoint("MAGI25_REF_ENDPOINT", "magi-2.5-reference-to-video")
     ),
 }
 
@@ -236,9 +240,16 @@ def build_request(tool_name: str, arguments: dict[str, Any]) -> tuple[str, dict[
         if not isinstance(image_url, str) or not image_url:
             raise ValueError("image_url is required")
     else:
-        for key, maximum in (("images_list", 10), ("videos_list", 5), ("audios_list", 5)):
+        for key, maximum in (("images_list", 50), ("videos_list", 10), ("audios_list", 10)):
             if key in payload and payload[key] is not None:
                 _require_url_list(payload, key, maximum=maximum)
+
+    if tool_name == "magi_2_5_image_to_video" and payload.get("aspect_ratio") == "21:9":
+        raise ValueError("21:9 is not supported for image to video")
+    if tool_name == "magi_2_5_reference_to_video" and not any(
+        payload.get(k) for k in ("images_list", "videos_list", "audios_list")
+    ):
+        raise ValueError("at least one of images_list, videos_list or audios_list is required")
 
     duration = payload.get("duration")
     if duration is not None and (not isinstance(duration, int) or isinstance(duration, bool) or not 4 <= duration <= 30):
